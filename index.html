@@ -1,1 +1,118 @@
-PLACEHOLDER
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#111214">
+<title>Acompanhamento de Nova Unidade</title>
+<style>
+  :root{
+    --sf-yellow:#FFD100; --sf-black:#111214; --ink:#1b1d21; --muted:#6b7280;
+    --line:#e5e7eb; --bg:#f5f6f8; --card:#ffffff; --ok:#16a34a; --warn:#f59e0b; --bad:#dc2626;
+    --radius:14px;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+       background:var(--bg);color:var(--ink);font-size:15px;line-height:1.45}
+  header.top{background:var(--sf-black);color:#fff;padding:14px 20px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+  header.top .mark{width:36px;height:36px;border-radius:10px;background:var(--sf-yellow);display:flex;align-items:center;
+       justify-content:center;font-weight:800;color:#111;font-size:17px}
+  header.top h1{font-size:17px;margin:0;font-weight:700;letter-spacing:.2px}
+  header.top .sub{color:#9ca3af;font-size:11.5px}
+  header.top .spacer{flex:1}
+  header.top select{background:#1f2937;border:1px solid #3f3f46;color:#e5e7eb;padding:8px 10px;border-radius:9px;font-size:13px}
+  header.top button{background:transparent;border:1px solid #3f3f46;color:#e5e7eb;padding:8px 12px;border-radius:10px;
+       cursor:pointer;font-size:13px}
+  header.top button:hover{background:#1f2937}
+  header.top button.primary{background:var(--sf-yellow);border-color:var(--sf-yellow);color:#111;font-weight:700}
+  .save-state{font-size:12px;color:#9ca3af;display:flex;align-items:center;gap:6px}
+  .dot{width:8px;height:8px;border-radius:50%;background:#6b7280;display:inline-block}
+  .dot.ok{background:#22c55e}.dot.warn{background:#f59e0b}.dot.bad{background:#ef4444}
+  main{max-width:1180px;margin:0 auto;padding:20px 16px 70px}
+  .unit-card{background:var(--card);border-radius:var(--radius);padding:16px 18px;border:1px solid var(--line);
+       display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin-bottom:16px}
+  .field label{display:block;font-size:11px;text-transform:uppercase;letter-spacing:.6px;color:var(--muted);
+       font-weight:700;margin-bottom:5px}
+  .field input{width:100%;border:1px solid var(--line);border-radius:9px;padding:9px 10px;font-size:14px;background:#fff}
+  .field input:focus{outline:2px solid var(--sf-yellow);border-color:var(--sf-yellow)}
+  nav.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+  nav.tabs button{border:1px solid var(--line);background:#fff;padding:9px 15px;border-radius:999px;cursor:pointer;
+       font-size:13.5px;font-weight:600;color:#374151}
+  nav.tabs button.active{background:var(--sf-black);color:#fff;border-color:var(--sf-black)}
+  nav.tabs button .pct{font-size:11px;opacity:.75;margin-left:6px}
+  section.panel{display:none}
+  section.panel.active{display:block}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:16px 18px;margin-bottom:14px}
+  .card h2{font-size:16px;margin:0 0 4px}
+  .card p.hint{color:var(--muted);font-size:13px;margin:0 0 12px}
+  .progress-wrap{display:flex;align-items:center;gap:12px;margin:6px 0 14px}
+  .bar{flex:1;height:10px;background:#e5e7eb;border-radius:999px;overflow:hidden}
+  .bar > i{display:block;height:100%;background:var(--sf-yellow);border-radius:999px;transition:width .25s}
+  .pct-label{font-weight:800;font-size:14px;min-width:46px;text-align:right}
+  table{width:100%;border-collapse:collapse;font-size:14px}
+  th{text-align:left;font-size:11px;text-transform:uppercase;letter-spacing:.5px;color:var(--muted);padding:8px;
+     border-bottom:1px solid var(--line)}
+  td{padding:6px 8px;border-bottom:1px solid #f0f1f3;vertical-align:middle}
+  td input,td select,td textarea{width:100%;border:1px solid var(--line);border-radius:8px;padding:7px 8px;font-size:13.5px;
+     font-family:inherit;background:#fff}
+  td textarea{resize:vertical;min-height:38px}
+  td input:focus,td select:focus,td textarea:focus{outline:2px solid var(--sf-yellow);border-color:var(--sf-yellow)}
+  select.status-sel{font-weight:600}
+  select.status-pendente{background:#fff7ed;border-color:#fed7aa}
+  select.status-andamento{background:#eff6ff;border-color:#bfdbfe}
+  select.status-concluido{background:#ecfdf5;border-color:#a7f3d0}
+  select.status-na{background:#f3f4f6;border-color:#e5e7eb;color:#6b7280}
+  .btn-add{border:1px dashed #cbd5e1;background:#fff;color:#374151;padding:8px 14px;border-radius:9px;cursor:pointer;
+     font-size:13px;font-weight:600;margin-top:10px}
+  .btn-add:hover{border-color:var(--sf-yellow);background:#fffbeb}
+  .icon-btn{border:none;background:transparent;cursor:pointer;color:#9ca3af;font-size:16px;padding:4px 6px;border-radius:6px}
+  .icon-btn:hover{background:#fee2e2;color:var(--bad)}
+  .grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px}
+  .box label{display:block;font-size:12px;font-weight:700;color:#374151;margin-bottom:6px}
+  .box textarea{width:100%;min-height:100px;border:1px solid var(--line);border-radius:10px;padding:10px;font-family:inherit;
+     font-size:13.5px;resize:vertical}
+  .box textarea:focus{outline:2px solid var(--sf-yellow);border-color:var(--sf-yellow)}
+  .kpi-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:6px}
+  .kpi{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+  .kpi .label{font-size:12px;color:var(--muted);font-weight:600}
+  .kpi .value{font-size:26px;font-weight:800;margin-top:2px}
+  .kpi .sub{font-size:12px;color:var(--muted)}
+  .pill{display:inline-block;padding:2px 9px;border-radius:999px;font-size:11px;font-weight:700}
+  .pill.ok{background:#ecfdf5;color:#047857}
+  .pill.warn{background:#fffbeb;color:#b45309}
+  .pill.bad{background:#fef2f2;color:#b91c1c}
+  .toast{position:fixed;bottom:20px;right:20px;background:var(--sf-black);color:#fff;padding:11px 16px;border-radius:10px;
+     font-size:13px;opacity:0;transition:opacity .25s;pointer-events:none;z-index:60}
+  .toast.show{opacity:1}
+  dialog{border:none;border-radius:14px;padding:0;max-width:520px;width:92%;box-shadow:0 20px 50px rgba(0,0,0,.25)}
+  dialog .dlg-body{padding:20px}
+  dialog h3{margin:0 0 6px;font-size:17px}
+  dialog p{color:var(--muted);font-size:13px;margin:0 0 14px}
+  dialog label{display:block;font-size:12px;font-weight:700;margin:12px 0 5px}
+  dialog input{width:100%;border:1px solid var(--line);border-radius:9px;padding:9px 10px;font-size:13.5px}
+  dialog .dlg-actions{display:flex;justify-content:flex-end;gap:8px;padding:14px 20px;border-top:1px solid var(--line)}
+  dialog button{border:1px solid var(--line);background:#fff;padding:9px 14px;border-radius:9px;cursor:pointer;font-size:13px;font-weight:600}
+  dialog button.primary{background:var(--sf-black);color:#fff;border-color:var(--sf-black)}
+  .banner{background:#fff7ed;border:1px solid #fed7aa;color:#9a3412;border-radius:10px;padding:10px 14px;font-size:13px;margin-bottom:14px}
+  @media print{
+    header.top{background:#fff;color:#000;border-bottom:2px solid #000}
+    header.top button,header.top select,nav.tabs,.btn-add,.icon-btn,.save-state{display:none!important}
+    section.panel{display:block!important;page-break-inside:avoid}
+    body{background:#fff}
+  }
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="mark">SF</div>
+  <div>
+    <h1>Acompanhamento de Nova Unidade</h1>
+    <div class="sub">Líder em transição · Alinhamento, time, estratégia e infraestrutura</div>
+  </div>
+  <div class="spacer"></div>
+  <select id="unitSelect" title="Unidade"></select>
+  <button onclick="openNewUnit()">+ Nova</button>
+  <span class="save-state"><span class="dot" id="saveDot"></span><span id="saveText">—</span></span>
+  <button onclick="openSettings()">Ajustes</button>
+  <button class="primary" onclick="window.print()">Imprimir</button>
+</header>
